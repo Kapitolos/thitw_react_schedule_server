@@ -1,12 +1,10 @@
-
 const express = require('express');
 const fs = require('fs');
+const path = require('path');
 const bodyParser = require('body-parser');
-const AWS = require('aws-sdk');
 const app = express();
 const cors = require('cors');
 const router = express.Router();
-const stream = require('stream');
 const Excel = require('exceljs');
 
 app.use(cors());
@@ -15,37 +13,31 @@ app.use(router);
 
 const daysOfWeek = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-// Set up AWS S3
-const s3 = new AWS.S3({
-  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-  region: process.env.AWS_REGION
-});
+const DATA_DIR = __dirname;
 
-const S3_BUCKET = process.env.AWS_BUCKET_NAME;
-console.log("S3 Bucket Name:", process.env.AWS_BUCKET_NAME);
+function dataPath(filename) {
+  return path.join(DATA_DIR, filename);
+}
 
-// Helper function to get JSON from S3
-function getJsonFromS3(key, callback) {
-  s3.getObject({ Bucket: S3_BUCKET, Key: key }, (err, data) => {
+function getJsonFromFile(filename, callback) {
+  fs.readFile(dataPath(filename), 'utf8', (err, data) => {
     if (err) return callback(err);
     try {
-      const json = JSON.parse(data.Body.toString());
-      callback(null, json);
+      callback(null, JSON.parse(data));
     } catch (e) {
       callback(e);
     }
   });
 }
 
-// Helper function to upload JSON to S3
-function uploadJsonToS3(key, json, callback) {
-  const body = Buffer.from(JSON.stringify(json, null, 2));
-  s3.putObject({ Bucket: S3_BUCKET, Key: key, Body: body }, callback);
+function saveJsonToFile(filename, json, callback) {
+  fs.writeFile(dataPath(filename), JSON.stringify(json, null, 2), 'utf8', callback);
 }
 
+console.log('Using local JSON files in', DATA_DIR);
+
 app.get('/staff-availability', (req, res) => {
-  getJsonFromS3('staff_availability.json', (err, data) => {
+  getJsonFromFile('staff_availability.json', (err, data) => {
     if (err) {
       console.error('Error reading staff_availability.json:', err);
       return res.status(500).send('Error reading file');
@@ -61,7 +53,7 @@ app.post('/update-booked-dates', (req, res) => {
 
     const key = 'staff_availability.json';
 
-    uploadJsonToS3(key, updatedData, (err) => {
+    saveJsonToFile(key, updatedData, (err) => {
         if (err) {
             console.error('Error writing to staff_availability.json:', err);
             res.status(500).send('Error writing to file');
@@ -79,7 +71,7 @@ router.post('/update-staff-availability', (req, res) => {
     return res.status(400).json({ success: false, message: "Missing required data" });
   }
 
-  getJsonFromS3('staff_availability.json', (err, currentData) => {
+  getJsonFromFile('staff_availability.json', (err, currentData) => {
     if (err) {
       console.error('Error reading staff_availability.json:', err);
       return res.status(500).send('Error reading file');
@@ -89,7 +81,7 @@ router.post('/update-staff-availability', (req, res) => {
     currentData[staffName] = updatedData;
 
     // Write the updated data back to S3
-    uploadJsonToS3('staff_availability.json', currentData, (err) => {
+    saveJsonToFile('staff_availability.json', currentData, (err) => {
       if (err) {
         console.error('Error writing to staff_availability.json:', err);
         return res.status(500).send('Error writing to file');
@@ -104,7 +96,7 @@ router.post('/restricted-slots', (req, res) => {
     const newRestrictedSlots = req.body;
     const key = 'restricted_slots.json';
 
-    uploadJsonToS3(key, newRestrictedSlots, (err) => {
+    saveJsonToFile(key, newRestrictedSlots, (err) => {
         if (err) {
             console.error('Error updating restricted slots:', err);
             res.status(500).send('Error updating restricted slots');
@@ -116,20 +108,12 @@ router.post('/restricted-slots', (req, res) => {
 
 // Fetch restricted slots
 app.get('/restricted-slots', (req, res) => {
-    const key = 'restricted_slots.json'; // Ensure this matches your S3 file key
-
-    s3.getObject({ Bucket: S3_BUCKET, Key: key }, (err, data) => {
+    getJsonFromFile('restricted_slots.json', (err, slotsData) => {
         if (err) {
             console.error('Error fetching restricted slots:', err);
             return res.status(500).send('Error fetching restricted slots');
         }
-        try {
-            const slotsData = JSON.parse(data.Body.toString());
-            res.json(slotsData);
-        } catch (parseError) {
-            console.error('Error parsing restricted slots data:', parseError);
-            res.status(500).send('Error parsing restricted slots data');
-        }
+        res.json(slotsData);
     });
 });
 
@@ -139,7 +123,7 @@ app.post('/add-staff', (req, res) => {
     const newStaffData = req.body;
     console.log("Data received:", newStaffData);  // Log the received data
 
-    getJsonFromS3('staff_availability.json', (err, staffAvailability) => {
+    getJsonFromFile('staff_availability.json', (err, staffAvailability) => {
         if (err) {
             console.error('Error reading staff_availability.json:', err);
             res.status(500).send('Error reading from file');
@@ -153,7 +137,7 @@ app.post('/add-staff', (req, res) => {
         }
 
         staffAvailability[newStaffName] = newStaffData[newStaffName];
-        uploadJsonToS3('staff_availability.json', staffAvailability, (err) => {
+        saveJsonToFile('staff_availability.json', staffAvailability, (err) => {
             if (err) {
                 console.error('Error writing to staff_availability.json:', err);
                 res.status(500).send('Error writing to file');
@@ -168,7 +152,7 @@ app.post('/add-staff', (req, res) => {
 app.post('/remove-staff', (req, res) => {
     const { staffName } = req.body;
 
-    getJsonFromS3('staff_availability.json', (err, staffAvailability) => {
+    getJsonFromFile('staff_availability.json', (err, staffAvailability) => {
         if (err) {
             console.error('Error reading staff_availability.json:', err);
             res.status(500).send('Error reading from file');
@@ -177,7 +161,7 @@ app.post('/remove-staff', (req, res) => {
 
         if (staffAvailability[staffName]) {
             delete staffAvailability[staffName];
-            uploadJsonToS3('staff_availability.json', staffAvailability, (err) => {
+            saveJsonToFile('staff_availability.json', staffAvailability, (err) => {
                 if (err) {
                     console.error('Error writing to staff_availability.json:', err);
                     res.status(500).send('Error writing to file');
@@ -195,7 +179,7 @@ app.post('/remove-staff', (req, res) => {
 app.post('/update-max-shifts', (req, res) => {
     const { staffName, maxShifts } = req.body;
 
-    getJsonFromS3('staff_availability.json', (err, currentData) => {
+    getJsonFromFile('staff_availability.json', (err, currentData) => {
         if (err) {
             console.error('Error reading staff_availability.json:', err);
             res.status(500).send('Error reading file');
@@ -204,7 +188,7 @@ app.post('/update-max-shifts', (req, res) => {
 
         if (currentData[staffName]) {
             currentData[staffName].max_shifts = maxShifts;
-            uploadJsonToS3('staff_availability.json', currentData, (err) => {
+            saveJsonToFile('staff_availability.json', currentData, (err) => {
                 if (err) {
                     console.error('Error writing to staff_availability.json:', err);
                     res.status(500).send('Error writing to file');
@@ -376,71 +360,39 @@ sheet.columns.forEach((column, index) => {
     column.width = maxLength + buffer > 10 ? maxLength + buffer : 10;
 });
 
-    // Instead of writing to a file, write to a stream
-    const passThrough = new stream.PassThrough();
-    workbook.xlsx.write(passThrough)
+    const filePath = dataPath('schedule.xlsx');
+    workbook.xlsx.writeFile(filePath)
         .then(() => {
-            passThrough.end();
+            console.log('Schedule saved locally:', filePath);
+            res.json({ success: true, message: 'Schedule saved successfully!', filePath });
         })
         .catch(err => {
-            console.error('Error writing Excel stream:', err);
+            console.error('Error writing Excel file:', err);
             res.status(500).send('Error generating file');
-            return;
         });
-
-            // Listen for errors on the stream to catch any errors that occur after initiating the upload
-    passThrough.on('error', (streamError) => {
-        console.error('Stream encountered an error:', streamError);
-        res.status(500).send('Error in stream processing');
-    });
-
-          // Upload the stream to S3
-    const filePath = 'schedule.xlsx';
-    s3.upload({
-        Bucket: S3_BUCKET,
-        Key: filePath,
-        Body: passThrough,
-        ContentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    }, (err, data) => {
-        if (err) {
-            console.error('Error uploading to S3:', err);
-            res.status(500).send('Error uploading file');
-            return;
-        }
-        console.log('File uploaded successfully:', data.Location);
-        res.json({ success: true, message: 'Schedule saved successfully!', filePath: data.Location });
-    });
 });
 
 app.get('/download-schedule', async (req, res) => {
-    // Extract the date from the query parameter
     const date = req.query.date;
     if (!date) {
         return res.status(400).send('Date parameter is required');
     }
 
     const filename = `Schedule_${date}.xlsx`;
-    const key = 'schedule.xlsx'; // The S3 key for the stored schedule file
+    const filePath = dataPath('schedule.xlsx');
 
-    // S3 getObject parameters
-    const params = {
-        Bucket: S3_BUCKET,
-        Key: key,
-    };
+    if (!fs.existsSync(filePath)) {
+        return res.status(404).send('No saved schedule found');
+    }
 
-    // Try to get the object from S3
-    const fileStream = s3.getObject(params).createReadStream();
-    fileStream.on('error', function(error) {
-        console.error('Error streaming file from S3:', error);
-        return res.status(500).send('Error streaming file');
+    res.download(filePath, filename, (err) => {
+        if (err) {
+            console.error('Error sending schedule file:', err);
+            if (!res.headersSent) {
+                res.status(500).send('Error streaming file');
+            }
+        }
     });
-
-    // Set headers to suggest the filename and indicate the content type
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-
-    // Stream the file from S3 to the client
-    fileStream.pipe(res);
 });
 
 
@@ -473,8 +425,6 @@ const convertScheduleToCSV = (schedule) => {
 };
 
 
-// The rest of the endpoints would be modified in a similar way...
-// Process.env.PORT is provided by Heroku, 3001 is used for local development
 const PORT = process.env.PORT || 3001;
 
 app.listen(PORT, () => {
