@@ -118,6 +118,39 @@ app.get('/restricted-slots', (req, res) => {
 });
 
 
+function normalizeStaffRole(role) {
+  return role === "support" ? "support" : "server";
+}
+
+function getStaffRoles(staff) {
+  if (!staff) return [];
+  if (staff.role === "both") return ["server", "support"];
+  if (staff.role === "support") return ["support"];
+  return ["server"];
+}
+
+function staffHasRole(staff, role) {
+  return getStaffRoles(staff).includes(normalizeStaffRole(role));
+}
+
+function mergeStaffRole(existing, incoming) {
+  const next = { ...existing };
+  const incomingRole = normalizeStaffRole(incoming.role);
+  if (incomingRole === "support") {
+    if (!next.Runner) next.Runner = incoming.Runner;
+  } else {
+    if (!next.Bothams) next.Bothams = incoming.Bothams;
+    if (!next.Hole) next.Hole = incoming.Hole;
+  }
+  const roles = new Set(getStaffRoles(existing));
+  roles.add(incomingRole);
+  next.role = roles.size > 1 ? "both" : [...roles][0];
+  if (!next.booked_off_dates) {
+    next.booked_off_dates = incoming.booked_off_dates || [];
+  }
+  return next;
+}
+
 app.post('/add-staff', (req, res) => {
     console.log("Received request to add new staff member");
     const newStaffData = req.body;
@@ -131,12 +164,16 @@ app.post('/add-staff', (req, res) => {
         }
 
         const newStaffName = Object.keys(newStaffData)[0];
+        const incoming = newStaffData[newStaffName];
         if (staffAvailability[newStaffName]) {
-            res.status(400).send('Staff member already exists');
-            return;
+            if (staffHasRole(staffAvailability[newStaffName], incoming.role)) {
+                res.status(400).send('Staff member already exists in that list');
+                return;
+            }
+            staffAvailability[newStaffName] = mergeStaffRole(staffAvailability[newStaffName], incoming);
+        } else {
+            staffAvailability[newStaffName] = incoming;
         }
-
-        staffAvailability[newStaffName] = newStaffData[newStaffName];
         saveJsonToFile('staff_availability.json', staffAvailability, (err) => {
             if (err) {
                 console.error('Error writing to staff_availability.json:', err);
@@ -177,7 +214,7 @@ app.post('/remove-staff', (req, res) => {
 });
 
 app.post('/update-max-shifts', (req, res) => {
-    const { staffName, maxShifts } = req.body;
+    const { staffName, maxShifts, role } = req.body;
 
     getJsonFromFile('staff_availability.json', (err, currentData) => {
         if (err) {
@@ -187,7 +224,14 @@ app.post('/update-max-shifts', (req, res) => {
         }
 
         if (currentData[staffName]) {
-            currentData[staffName].max_shifts = maxShifts;
+            if (role === "support") {
+                currentData[staffName].support_max_shifts = maxShifts;
+                if (currentData[staffName].role === "support") {
+                    currentData[staffName].max_shifts = maxShifts;
+                }
+            } else {
+                currentData[staffName].max_shifts = maxShifts;
+            }
             saveJsonToFile('staff_availability.json', currentData, (err) => {
                 if (err) {
                     console.error('Error writing to staff_availability.json:', err);

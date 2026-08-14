@@ -204,9 +204,9 @@
       "evening": [
         "Friday",
         "Wednesday",
-        "Thursday",
         "Saturday",
-        "Tuesday"
+        "Tuesday",
+        "Thursday"
       ]
     },
     "Hole": {
@@ -220,9 +220,9 @@
     "booked_off_dates": [
       "2023-03-28",
       "2024-04-04",
-      "2026-08-18",
       "2026-08-19",
-      "2026-08-20"
+      "2026-08-20",
+      "2026-08-18"
     ],
     "max_shifts": 4,
     "role": "server",
@@ -466,7 +466,7 @@
     "max_shifts": 4
   },
   "Aryan": {
-    "role": "support",
+    "role": "both",
     "Runner": {
       "evening": [
         "Monday",
@@ -480,7 +480,27 @@
       "lunch": []
     },
     "booked_off_dates": [],
-    "max_shifts": 4
+    "max_shifts": "3",
+    "preferences": [],
+    "Bothams": {
+      "lunch": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "evening": []
+    },
+    "Hole": {
+      "evening": [],
+      "lunch": [
+        "Friday",
+        "Saturday"
+      ]
+    }
   },
   "Ali": {
     "role": "support",
