@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: thitw-schedule-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_REGION
+        value: ca-central-1
+      - key: AWS_BUCKET_NAME
+        value: thitwstaffinfo
