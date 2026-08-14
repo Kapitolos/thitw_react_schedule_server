@@ -78,7 +78,24 @@
       "2024-04-04"
     ],
     "max_shifts": 4,
-    "role": "server"
+    "role": "server",
+    "preferences": [
+      {
+        "venue": "Bothams",
+        "shift": "evening",
+        "day": "Sunday"
+      },
+      {
+        "venue": "Bothams",
+        "shift": "evening",
+        "day": "Saturday"
+      },
+      {
+        "venue": "Bothams",
+        "shift": "evening",
+        "day": "Monday"
+      }
+    ]
   },
   "Patrick": {
     "Bothams": {
@@ -127,7 +144,29 @@
       "2024-04-04"
     ],
     "max_shifts": 4,
-    "role": "server"
+    "role": "server",
+    "preferences": [
+      {
+        "venue": "Hole",
+        "shift": "evening",
+        "day": "Saturday"
+      },
+      {
+        "venue": "Hole",
+        "shift": "evening",
+        "day": "Sunday"
+      },
+      {
+        "venue": "Hole",
+        "shift": "evening",
+        "day": "Tuesday"
+      },
+      {
+        "venue": "Bothams",
+        "shift": "evening",
+        "day": "Friday"
+      }
+    ]
   },
   "Irena": {
     "Bothams": {
@@ -163,23 +202,52 @@
     "Bothams": {
       "lunch": [],
       "evening": [
-        "Tuesday",
-        "Thursday"
+        "Friday",
+        "Wednesday",
+        "Thursday",
+        "Saturday",
+        "Tuesday"
       ]
     },
     "Hole": {
       "evening": [
-        "Monday",
         "Wednesday",
-        "Sunday"
+        "Sunday",
+        "Tuesday",
+        "Thursday"
       ]
     },
     "booked_off_dates": [
       "2023-03-28",
-      "2024-04-04"
+      "2024-04-04",
+      "2026-08-18",
+      "2026-08-19",
+      "2026-08-20"
     ],
     "max_shifts": 4,
-    "role": "server"
+    "role": "server",
+    "preferences": [
+      {
+        "venue": "Hole",
+        "shift": "evening",
+        "day": "Sunday"
+      },
+      {
+        "venue": "Hole",
+        "shift": "evening",
+        "day": "Tuesday"
+      },
+      {
+        "venue": "Bothams",
+        "shift": "evening",
+        "day": "Friday"
+      },
+      {
+        "venue": "Bothams",
+        "shift": "evening",
+        "day": "Thursday"
+      }
+    ]
   },
   "Kevin": {
     "Bothams": {
@@ -201,7 +269,7 @@
       "2023-03-28",
       "2024-04-04"
     ],
-    "max_shifts": 4,
+    "max_shifts": 3,
     "role": "server"
   },
   "Erica": {
@@ -224,10 +292,10 @@
       "2023-03-28",
       "2024-04-04"
     ],
-    "max_shifts": "2",
+    "max_shifts": "3",
     "role": "server"
   },
-  "Taylor": {
+  "Tayler": {
     "Bothams": {
       "lunch": [],
       "evening": [
@@ -270,7 +338,7 @@
       ]
     },
     "booked_off_dates": [],
-    "max_shifts": "2",
+    "max_shifts": "3",
     "role": "server"
   },
   "Waldek": {
@@ -314,7 +382,19 @@
       "2024-04-04"
     ],
     "max_shifts": 4,
-    "role": "server"
+    "role": "server",
+    "preferences": [
+      {
+        "venue": "Hole",
+        "shift": "evening",
+        "day": "Sunday"
+      },
+      {
+        "venue": "Hole",
+        "shift": "evening",
+        "day": "Tuesday"
+      }
+    ]
   },
   "Jason": {
     "Bothams": {
@@ -348,7 +428,7 @@
       "2023-03-28",
       "2024-04-04"
     ],
-    "max_shifts": 4,
+    "max_shifts": 2,
     "role": "server"
   },
   "Elliott": {
@@ -362,7 +442,8 @@
         "Friday",
         "Saturday",
         "Sunday"
-      ]
+      ],
+      "lunch": []
     },
     "booked_off_dates": [],
     "max_shifts": 4
@@ -378,7 +459,8 @@
         "Friday",
         "Saturday",
         "Sunday"
-      ]
+      ],
+      "lunch": []
     },
     "booked_off_dates": [],
     "max_shifts": 4
@@ -394,7 +476,8 @@
         "Friday",
         "Saturday",
         "Sunday"
-      ]
+      ],
+      "lunch": []
     },
     "booked_off_dates": [],
     "max_shifts": 4
@@ -410,6 +493,15 @@
         "Friday",
         "Saturday",
         "Sunday"
+      ],
+      "lunch": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
       ]
     },
     "booked_off_dates": [],
@@ -418,7 +510,8 @@
   "Raine": {
     "role": "support",
     "Runner": {
-      "evening": [
+      "evening": [],
+      "lunch": [
         "Monday",
         "Tuesday",
         "Wednesday",
@@ -435,6 +528,15 @@
     "role": "support",
     "Runner": {
       "evening": [
+        "Saturday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Sunday"
+      ],
+      "lunch": [
         "Monday",
         "Tuesday",
         "Wednesday",
@@ -450,9 +552,38 @@
   "Antonio": {
     "role": "support",
     "Runner": {
-      "evening": []
+      "evening": [],
+      "lunch": []
     },
     "booked_off_dates": [],
     "max_shifts": 4
+  },
+  "Casey": {
+    "role": "server",
+    "Bothams": {
+      "lunch": [],
+      "evening": []
+    },
+    "Hole": {
+      "evening": [
+        "Thursday",
+        "Wednesday"
+      ],
+      "lunch": []
+    },
+    "booked_off_dates": [],
+    "max_shifts": 2,
+    "preferences": [
+      {
+        "venue": "Hole",
+        "shift": "evening",
+        "day": "Wednesday"
+      },
+      {
+        "venue": "Hole",
+        "shift": "evening",
+        "day": "Thursday"
+      }
+    ]
   }
 }

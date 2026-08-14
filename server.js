@@ -216,121 +216,75 @@ app.post('/save-schedule', async (req, res) => {
     const sheet = workbook.addWorksheet('Schedule');
 
 // Define the header row and apply styles
-const headers = ['Shifts', ...dates]; // Include a 'Section' column before the dates
+const headers = ['Shifts', ...dates];
 const headerRow = sheet.addRow(headers);
+const columnCount = headers.length;
 
-// Colours for schedule file styling
-const lightBlueFill = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'FFADD8E6' } // Light blue
+const sectionColors = {
+    header: 'FFF4F9FD',
+    lunch: 'FFDCEEF8',
+    lrunner: 'FFB5D6EE',
+    bothams: 'FF8EB6D9',
+    hole: 'FF6799C4',
+    runner: 'FF407CAF'
 };
 
-const lighterBlueFill = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'D8FFFD' } // Light blue
-};
+function getSectionColor(sectionName) {
+    const name = String(sectionName).toLowerCase();
+    if (name.startsWith('l runner')) return sectionColors.lrunner;
+    if (name.startsWith('lunch')) return sectionColors.lunch;
+    if (name.includes('bothams')) return sectionColors.bothams;
+    if (name.includes('hole')) return sectionColors.hole;
+    if (name.includes('runner')) return sectionColors.runner;
+    return sectionColors.lunch;
+}
 
+function paintCell(cell, argb, font) {
+    cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb },
+        bgColor: { argb }
+    };
+    cell.border = {
+        top: { style: 'thin', color: { argb: 'FF000000' } },
+        left: { style: 'thin', color: { argb: 'FF000000' } },
+        bottom: { style: 'thin', color: { argb: 'FF000000' } },
+        right: { style: 'thin', color: { argb: 'FF000000' } }
+    };
+    cell.font = font;
+    cell.alignment = { vertical: 'middle', horizontal: 'center' };
+}
 
-const lightGreenFill = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'FF90EE90' } // Light green
-};
-
-const yellowFill = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'F5F580' } // Yellow
-};
-
-const orangeFill = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'FFBE4D' } // Orange
-};
-
-const redFill = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'D70F0F' } // Red
-};
-
-const redFill2 = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'BC0D0D' } // Red
-};
-
-const redFill3 = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'A10B0B' } // Red
-};
-
-const redFill4 = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: '8E19A7' } // Red
-};
-
-const borderStyle = {
-    top: { style: 'thin', color: { argb: '000000' } },
-    left: { style: 'thin', color: { argb: '000000' } },
-    bottom: { style: 'thin', color: { argb: '000000' } },
-    right: { style: 'thin', color: { argb: '000000' } }
-};
-
-// Define the font style for Times New Roman
 const timesNewRomanFont = {
-  name: 'Times New Roman',
-  size: 12 // You can specify the size as needed
+    name: 'Times New Roman',
+    size: 12
 };
 
-// Apply styles to the header row cells here
-headerRow.eachCell((cell) => {
-  cell.font = { 
-   ...timesNewRomanFont, // Spread the Times New Roman font settings
-    bold: true, size: 13 };
-  cell.fill = lighterBlueFill; // Set the fill for header row cells
-});
-
-// Apply colors to section rows based on the section name
-Object.entries(scheduleData).forEach(([sectionName, days], index) => {
-    const rowValues = [sectionName];
-
- // Push the values for each day into the rowValues array
-  daysOfWeek.forEach(day => {
-      rowValues.push(days[day] || ''); // If there's no entry for the day, push an empty string
-  });
-
-    // Add the row to the sheet
-    const row = sheet.addRow(rowValues);
-
-    // Apply styles based on the sectionName
-    let fill;
-    let borders = borderStyle; // Apply the same border style to all
-    if (sectionName.toLowerCase().includes('lunch')) {
-        fill = lightBlueFill;
-    } else if (sectionName.toLowerCase().includes('bothams')) {
-        fill = lighterBlueFill;
-    } else if (sectionName.toLowerCase().includes('hole')) {
-        fill = lightBlueFill;
-    } else if (sectionName.toLowerCase().includes('runner')) {
-        fill = lighterBlueFill;
-    }
-
-    
-
-    // Set the font and fill for the first cell
-    row.getCell(1).font = { bold: true, size: 13 };
-    row.getCell(1).fill = fill;
-
-    // Optionally, you could set the fill for the entire row:
-    row.eachCell({ includeEmpty: true }, function(cell, colNumber) {
-        cell.fill = fill;
+for (let colNumber = 1; colNumber <= columnCount; colNumber++) {
+    paintCell(headerRow.getCell(colNumber), sectionColors.header, {
+        ...timesNewRomanFont,
+        bold: true,
+        size: 13
     });
+}
+
+Object.entries(scheduleData || {}).forEach(([sectionName, days]) => {
+    const rowValues = [sectionName];
+    daysOfWeek.forEach(day => {
+        rowValues.push((days && days[day]) || '');
+    });
+
+    const row = sheet.addRow(rowValues);
+    const argb = getSectionColor(sectionName);
+
+    for (let colNumber = 1; colNumber <= columnCount; colNumber++) {
+        paintCell(row.getCell(colNumber), argb, {
+            ...timesNewRomanFont,
+            bold: colNumber === 1,
+            size: colNumber === 1 ? 13 : 12
+        });
+    }
 });
 
 
